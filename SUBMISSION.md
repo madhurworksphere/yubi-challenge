@@ -3,7 +3,11 @@
 **Candidate Name:** Madhur Yadav
 **Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCT0067
 **GitHub Repository Link:** https://github.com/madhurworksphere/yubi-challenge
-**Target Commit Hash:** the commit tagged `submission` on `main`
+**Target Commit Hash:** the commit tagged `submission` on `main` — resolve
+with `git rev-parse submission^{commit}`. A literal SHA is not printed here
+because a file cannot contain the hash of the commit that introduces it; the
+tag is the only self-consistent reference. The resolved SHA is in the
+submission email.
 
 ---
 

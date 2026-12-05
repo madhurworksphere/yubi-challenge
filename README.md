@@ -222,6 +222,19 @@ it is amortised across every subsequent scenario.
 └── tests/                    230 tests across 8 modules
 ```
 
+## Submission commit
+
+The frozen submission commit is tagged `submission`:
+
+```bash
+git rev-parse submission^{commit}
+```
+
+It is an annotated tag, so a bare `git rev-parse submission` returns the tag
+object rather than the commit — use the `^{commit}` form above. `SUBMISSION.md`
+references the tag instead of printing a literal SHA, because a file cannot
+contain the hash of the commit that introduces it.
+
 ## Reproducibility
 
 * Base image pinned **by digest**

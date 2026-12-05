@@ -29,8 +29,8 @@ jobs:
 
       - name: Lint
         run: |
-          ruff check src tests
-          ruff format --check src tests
+          ruff check src tests run.py
+          ruff format --check src tests run.py
 
       - name: Test suite (unit, edge-case, property-based, invariants)
         run: python -m pytest tests -q

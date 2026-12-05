@@ -46,8 +46,8 @@ docker-test: docker-build
 	docker run --rm $(IMAGE) test
 
 lint:
-	$(PYTHON) -m ruff check src tests
-	$(PYTHON) -m ruff format --check src tests
+	$(PYTHON) -m ruff check src tests run.py
+	$(PYTHON) -m ruff format --check src tests run.py
 
 venv:
 	$(PYTHON) -m venv .venv

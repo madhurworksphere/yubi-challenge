@@ -1,7 +1,7 @@
 # Submission Header: Problem 1 — High-Precision Bond Pricing Engine
 
-**Candidate Name:** _<FULL NAME>_
-**Institution & Roll Identifier:** _<COLLEGE NAME> | <ROLL NUMBER>_
+**Candidate Name:** Madhur Yadav
+**Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCT0067
 **GitHub Repository Link:** _<PUBLIC REPO URL>_
 **Target Commit Hash:** _<FROZEN SHA>_
 

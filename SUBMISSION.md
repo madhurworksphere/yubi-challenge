@@ -2,8 +2,8 @@
 
 **Candidate Name:** Madhur Yadav
 **Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCT0067
-**GitHub Repository Link:** _<PUBLIC REPO URL>_
-**Target Commit Hash:** _<FROZEN SHA>_
+**GitHub Repository Link:** https://github.com/madhurworksphere/yubi-challenge
+**Target Commit Hash:** the commit tagged `submission` on `main`
 
 ---
 

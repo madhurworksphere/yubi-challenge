@@ -1,0 +1,28 @@
+# Fully pinned runtime + test closure for reproducible container builds.
+# Verified against CPython 3.12 / manylinux_2_28 x86_64 and aarch64.
+#
+#   pip install --no-deps -r requirements.lock
+#
+# --no-deps is deliberate: the closure below is complete, so pip resolves
+# nothing at build time. An unpinned transitive dependency is the usual reason
+# a container that built last week fails to build today.
+#
+# The closure was derived from the declared metadata of each direct
+# dependency, not from a `pip freeze` of a developer machine:
+#   numpy       2.5.2   -> (no runtime dependencies)
+#   pytest      9.1.1   -> iniconfig, packaging, pluggy, pygments
+#                          (colorama only on win32; exceptiongroup/tomli only
+#                           on Python < 3.11, neither of which applies here)
+#   hypothesis  6.170.28 -> sortedcontainers
+
+# --- runtime -----------------------------------------------------------------
+numpy==2.5.2
+
+# --- test --------------------------------------------------------------------
+pytest==9.1.1
+iniconfig==2.3.0
+packaging==25.0
+pluggy==1.6.0
+pygments==2.19.2
+hypothesis==6.170.28
+sortedcontainers==2.4.0

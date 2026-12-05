@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bondlab"
+version = "1.0.0"
+description = "Deterministic, high-throughput bond pricing engine with an arbitrary-precision reference oracle"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+license = { text = "MIT" }
+authors = [{ name = "Utsav Chaudhary" }]
+keywords = ["fixed-income", "bond-pricing", "day-count", "yield", "duration", "convexity"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+    "Intended Audience :: Financial and Insurance Industry",
+]
+
+# Exactly pinned. The container installs from requirements.lock, which pins
+# the full transitive closure; this list exists so `pip install .` in a dev
+# checkout resolves to the same versions.
+dependencies = [
+    "numpy==2.5.2",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.1.1",
+    "hypothesis==6.170.28",
+]
+dev = [
+    "pytest==9.1.1",
+    "hypothesis==6.170.28",
+    "ruff==0.15.3",
+]
+
+[project.scripts]
+bondlab = "bondlab.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "slow: long-running oracle or universe-scale checks",
+]
+filterwarnings = [
+    "error",
+    # The batch kernel intentionally evaluates at yields where float64
+    # overflows to +inf while bracketing; that path is guarded and tested.
+    "ignore:overflow encountered:RuntimeWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "E501",   # line length is enforced by the formatter, not the linter
+    "B905",   # zip(strict=) - the sequences are built together and equal by construction
+    "RUF007", # itertools.pairwise - zip(xs, xs[1:]) reads better in the numeric code here
+    "UP042",  # StrEnum - str/Enum keeps the .value round-trip used by the CSV loader
+    "C408",   # dict(...) kwargs form is deliberate in the test fixture builders
+    "SIM102", # nested ifs in TermSheet validation keep one error message per rule
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "B017"]

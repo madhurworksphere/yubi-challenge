@@ -40,12 +40,20 @@ def _h(title: str) -> None:
     print(f"\n{_RULE}\n{title}\n{_RULE}")
 
 
-def _timeit(fn, repeats: int) -> float:
+def _timeit(fn, repeats: int, *, warmup: int = 3) -> float:
     """Best-of-``repeats`` wall time in seconds (minimum, not mean).
 
     The minimum is the right estimator for a deterministic kernel: slower runs
     are contaminated by scheduler noise, never by the kernel being faster.
+
+    ``warmup`` calls run untimed first. Without them the first timed call pays
+    for cold caches and, on a laptop, for a CPU still at its idle clock - which
+    was measured here producing a 4-5x spread between otherwise identical runs.
+    A benchmark that noisy is worse than no benchmark, because it invites you
+    to believe whichever number you liked best.
     """
+    for _ in range(warmup):
+        fn()
     samples = []
     for _ in range(repeats):
         t0 = time.perf_counter()

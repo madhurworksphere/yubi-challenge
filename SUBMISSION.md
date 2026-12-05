@@ -13,8 +13,8 @@ Price fixed income deterministically and at scale. The hard part is not
 discounting; it is that the inputs are a cross-product of conventions —
 day-count, frequency, stubs, EOM roll, business-day adjustment, ex-dividend,
 redemption — and any one silently defaulting yields a plausible number wrong
-by basis points. The engine must also invert price to yield, expose risk and
-price demand.
+by basis points. It must also invert price to yield, expose risk and price
+demand.
 
 ## 2. Solution Approach
 
@@ -35,17 +35,17 @@ without period context raises rather than falling back.
 
 ## 3. User Interface
 
-A CLI (`python -m bondlab`, `make run`) runs the pipeline end-to-end on
+A CLI (`python run.py`, `make run`) runs the pipeline end-to-end on
 out-of-sample data, printing a seven-section report — universe, round-trip
 inversion, oracle parity, risk validation, curve, elasticity and throughput —
-plus JSON for benchmarking. `--universe` prices a CSV feed.
+plus JSON. `--universe` prices a CSV feed.
 
 ## 4. System Architecture
 
 Day-count fractions return `Fraction`, not `float`: `3/365` has no binary
 representation, so rounding early would make the float/Decimal comparison
-meaningless. Both kernels consume the *same* exact rational, turning parity
-into proof.
+meaningless. Both kernels consume the *same* rational, turning parity into
+proof.
 The batch engine flattens the universe into a **ragged CSR layout** — one
 contiguous `amounts` array, one `exponents` array, an `owner` map. Pricing is
 three NumPy kernels (power, multiply, segmented sum via `bincount`), with no
@@ -56,7 +56,7 @@ Inversion is **safeguarded Newton**: analytic derivative, step taken only
 inside the bracket, bisection otherwise. Curves interpolate log-linearly in
 the discount factor (piecewise-constant forwards): local, arbitrage-free.
 Demand is a logistic book curve; its logit transform linearises, so
-calibration is closed-form OLS — no optimiser in the hot path.
+calibration is closed-form OLS.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -65,30 +65,33 @@ seeded universes), not a fixed corpus: oracle parity < 1e-10; batch ==
 scalar; round-trip < 1e-10; monotonicity; convexity; analytic == finite
 difference; **exact rational** conservation of accruals; pull to par;
 `clean == dirty − accrued`; determinism. Key-rate durations sum to modified
-duration. The batch solver verifies its own output, raising rather than
-return a silently wrong yield.
+duration. The batch solver verifies its own output rather than return a
+silently wrong yield.
 
 The engine is pure and stateless; all shared state is immutable and hashable,
 so memoised schedules are thread-safe.
 Edge cases: short/long front/back stubs; EOM roll across leap years;
 ex-dividend (negative accrued); settlement on a coupon date; one day before
-maturity; zero-coupon; negative yields; century deep discounts; 30-year
-monthly schedules where `0.02**−360` overflows float64.
+maturity; zero-coupon; negative yields; century discounts; 30-year monthly
+schedules where `0.02**−360` overflows float64.
 
 ## 6. Empirical Benchmarks
 
-5,000 bonds / 148,963 cash flows; Intel i7 13th-gen, CPython 3.14.7,
-NumPy 2.5.2, single-threaded, best-of-9:
+5,000 bonds; NumPy 2.5.2, single-threaded, 3 warm-up then best-of-9. The
+pinned container is the reference environment; the laptop column is shown
+because the gap is a finding.
 
-| Kernel | bonds/sec |
-|---|---:|
-| batch dirty price | 419,073 |
-| batch full risk | 119,603 |
-| batch yield solve | 7,628 |
-| scalar reference | 3,851 |
+| Kernel (bonds/sec) | Linux CI | Win 11 |
+|---|---:|---:|
+| batch dirty price | 2,112,767 | 539,584 |
+| batch full risk | 694,092 | 155,390 |
+| batch yield solve | 80,275 | 9,493 |
+| scalar reference | 22,987 | 3,860 |
 
-**109× speedup; 12.5 M cash flows/sec.** Max errors: round-trip 3.7e-14,
-oracle parity 1.2e-12, par bootstrap 1.4e-14. All 230 tests pass.
+**92×/140× speedup; 67.9/16.1 M cash flows/sec.** The 4× platform gap is
+`np.exp` SIMD dispatch: the kernel is exp-bound and the manylinux build
+vectorises it better. Max errors: round-trip 3.7e-14, oracle parity 1.2e-12,
+par bootstrap 1.4e-14. All 230 tests pass.
 
 ## 7. Trade-Offs & Scalability Limits
 
@@ -96,14 +99,13 @@ Exact arithmetic buys provable parity and costs build time. At **10× scale
 (50k bonds, 1.5M cash flows)** the bottleneck is grid construction: ~2 minutes
 of single-threaded `Fraction` work against 120 ms to price. Remediation:
 (a) parallelise construction — embarrassingly parallel per bond; (b) cache
-grids by `(term-sheet hash, settlement)`, since universes reprice far more
-often than they change; (c) carry integer numerator/denominator pairs instead
-of `Fraction`, dropping GCD normalisation.
+grids by `(term-sheet hash, settlement)`; (c) carry integer numerator/
+denominator pairs instead of `Fraction`, dropping GCD normalisation.
 
 ## 8. AI Assistance Audit Log
 
 Built with **Claude Opus via Claude Code**; `ruff` for lint/format. Three
-flaws it introduced, each caught by the suite:
+flaws it introduced, caught by the suite:
 
 1. **Bracket at the discount singularity.** Both solvers started at
    `y = −0.98·f`, where a 30-year monthly bond evaluates `0.02**−360` and

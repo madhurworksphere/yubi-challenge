@@ -149,19 +149,31 @@ test pins that so no future "optimisation" chains sub-intervals.
 
 ## Benchmarks
 
-Measured on the default `make run` (5,000 bonds, 148,963 cash flows, Intel
-i7-13th gen, Windows 11, CPython 3.14.7 / NumPy 2.5.2, single-threaded,
-best-of-9). Reproduce with `make run`; the container pins threads to 1.
+Default `make run`: 5,000 bonds, ~150k cash flows, NumPy 2.5.2,
+single-threaded, 3 warm-up iterations then best-of-9.
 
-| Kernel | bonds/sec | wall |
+* **Linux CI** — GitHub `ubuntu-24.04`, CPython 3.12.11, inside the pinned
+  container. This is the reference environment; reproduce it from the
+  `ci` workflow or `make docker-run`.
+* **Win 11** — Intel i7 13th-gen laptop, CPython 3.14.7, via `make run`.
+
+| Kernel | Linux CI | Win 11 |
 |---|---:|---:|
-| batch dirty price | 419,073 | 11.9 ms |
-| batch full risk (P, dP, d²P, duration, convexity) | 119,603 | 41.8 ms |
-| batch yield solve (price → yield) | 7,628 | 0.66 s |
-| scenario grid (9 parallel shifts) | 421,918 | 107 ms |
-| scalar reference path | 3,851 | 0.52 s |
+| batch dirty price | 2,112,767 | 539,584 |
+| batch full risk (P, dP, d²P, duration, convexity) | 694,092 | 155,390 |
+| batch yield solve (price → yield) | 80,275 | 9,493 |
+| scenario grid (9 parallel shifts) | 2,102,988 | 521,978 |
+| scalar reference path | 22,987 | 3,860 |
 
-**109× batch-vs-scalar speedup · 12.5 M cash flows/sec.**
+(bonds/sec) — **92× / 140× batch-vs-scalar speedup · 67.9 / 16.1 M cash
+flows/sec.**
+
+The ~4× platform gap is not noise: the kernel is dominated by `np.exp`, and
+the manylinux NumPy build dispatches it to much wider SIMD than the Windows
+one. Worth knowing before quoting a single headline number — an earlier
+revision of this README quoted 12.5 M flows/sec, measured on a laptop with a
+background install running and no warm-up pass. `_timeit` now warms up before
+timing, which collapsed a 4–5× run-to-run spread on the laptop.
 
 Accuracy on the same run:
 

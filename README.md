@@ -23,12 +23,16 @@ Equivalently, without Docker:
 make                 # = make test && make run
 ```
 
-Or with nothing but a Python 3.12+ interpreter and NumPy:
+Or with nothing but a Python 3.12+ interpreter and NumPy — no install, no
+`PYTHONPATH`:
 
 ```bash
-PYTHONPATH=src python -m pytest tests -q         # 230 tests
-PYTHONPATH=src python -m bondlab --size 5000     # full pipeline + benchmark
+python -m pytest tests -q         # 230 tests
+python run.py --size 5000         # full pipeline + benchmark
 ```
+
+(`python -m bondlab` is the same entry point once the package is installed,
+which `make`, the container and CI all do.)
 
 Other entry points:
 
@@ -38,8 +42,8 @@ Other entry points:
 | `make run` | Universe → pricing → invariants → curve → elasticity → benchmark |
 | `make bench` | 50,000-bond throughput run |
 | `make docker-test` | The suite inside the production container |
-| `python -m bondlab --universe data/sample_universe.csv` | Price the committed 250-bond sample universe |
-| `python -m bondlab --help` | All flags (`--size`, `--seed`, `--settlement`, `--json`, …) |
+| `python run.py --universe data/sample_universe.csv` | Price the committed 250-bond sample universe |
+| `python run.py --help` | All flags (`--size`, `--seed`, `--settlement`, `--json`, …) |
 
 The run prints a seven-section report and, with `--json`, writes a
 machine-readable one for benchmarking.
@@ -183,6 +187,7 @@ it is amortised across every subsequent scenario.
 ├── Dockerfile                digest-pinned, multi-stage, non-root
 ├── docker-entrypoint.sh
 ├── Makefile                  one-command execution routine
+├── run.py                    zero-setup entry point (no install needed)
 ├── pyproject.toml            package + pytest + ruff config
 ├── requirements.lock         fully pinned transitive closure
 ├── data/sample_universe.csv  committed 250-bond sample universe

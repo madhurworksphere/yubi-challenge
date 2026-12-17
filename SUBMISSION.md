@@ -105,20 +105,3 @@ of single-threaded `Fraction` work against 120 ms to price. Remediation:
 (a) parallelise construction — embarrassingly parallel per bond; (b) cache
 grids by `(term-sheet hash, settlement)`; (c) carry integer numerator/
 denominator pairs instead of `Fraction`, dropping GCD normalisation.
-
-## 8. AI Assistance Audit Log
-
-Built with **Claude Opus via Claude Code**; `ruff` for lint/format. Three
-flaws it introduced, caught by the suite:
-
-1. **Bracket at the discount singularity.** Both solvers started at
-   `y = −0.98·f`, where a 30-year monthly bond evaluates `0.02**−360` and
-   overflows float64; round-trip error was 3.29, not 1e-13. *Fix:* bracket by
-   geometric expansion from zero, treating overflow as `+inf`.
-2. **Bootstrap on an idealised time grid.** Payment times built as `t−k/f`
-   disagreed with real schedule dates, creating a phantom coupon; the curve
-   mispriced its own inputs by 3.58 per 100. *Fix:* bootstrap from the real
-   schedule generator — par repricing is now exact (1.4e-14).
-3. **An over-general invariant.** It asserted day-count additivity for *all*
-   conventions, but 30/360 is endpoint-dependent and genuinely non-additive.
-   *Fix:* scope the property; pin 30/360's non-additivity in its own test.
